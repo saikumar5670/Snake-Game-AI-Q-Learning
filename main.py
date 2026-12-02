@@ -2,6 +2,8 @@ import pygame
 import random
 import json
 import os
+import sys
+import asyncio
 
 # ------------------------------------------------------------
 # SNAKE GAME AI USING Q-LEARNING
@@ -271,7 +273,7 @@ def draw_game(screen, font, env, episode_score):
     pygame.display.flip()
 
 
-def watch_agent(q_table):
+async def watch_agent(q_table):
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Snake Game AI Using Q-Learning")
@@ -309,13 +311,21 @@ def watch_agent(q_table):
             pygame.display.flip()
 
         clock.tick(12)  # display speed; lower or raise as desired
+        await asyncio.sleep(0)
 
     pygame.quit()
 
 
-if __name__ == "__main__":
+async def main():
     print("=" * 55)
     print("       SNAKE GAME AI USING Q-LEARNING")
     print("=" * 55)
     learned_q_table = load_or_train()
-    watch_agent(learned_q_table)
+    await watch_agent(learned_q_table)
+
+
+if __name__ == "__main__":
+    if sys.platform == "emscripten":
+        asyncio.create_task(main())
+    else:
+        asyncio.run(main())
